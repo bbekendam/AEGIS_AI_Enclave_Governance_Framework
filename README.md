@@ -173,3 +173,25 @@ We monitor the following "AI-Specific" events in the ELK Dashboard:
 
 ### 📝 Auditor's Note on Accountability
 This architecture achieves Separation of Duties (SoD). The AI Engineer managing the model cannot modify the logs that the Compliance Officer reviews in the Cloud SIEM. This satisfies the highest tier of ISO 42001 Clause 7.5 regarding Documented Information and Accountability.
+
+
+---
+
+### 🛡️ AEGIS-RAG: OWASP Top 10 for LLMs Mitigation Mapping
+
+| ID | Attack Name | The "In Plain English" Definition | AEGIS-RAG Mitigation |
+| :--- | :--- | :--- | :--- |
+| **LLM01** | **Prompt Injection** | Manipulating the LLM via crafty inputs (Direct) or poisoned docs (Indirect) to ignore its safety guardrails. | **The Gates** (Nginx/Lua) and **The Law** (Modelfile SYSTEM prompt). |
+| **LLM02** | **Insecure Output Handling** | Trusting LLM output without scrubbing, leading to XSS, CSRF, or SSRF in the downstream UI. | **Outbound Lua Redaction** (scrubbing before the user sees it). |
+| **LLM03** | **Training Data Poisoning** | Tampering with the data used to train or fine-tune the model to create backdoors. | **The Box** (Air-gapped isolation ensures no external data poisoning). |
+| **LLM04** | **Model Denial of Service** | Flooding the model with long/complex queries to exhaust GPU/VRAM and crash the service. | **Modelfile `num_predict`** (token caps) and **Nginx rate-limiting**. |
+| **LLM05** | **Supply Chain Vulnerabilities** | Using a compromised base model (GGUF), library, or plugin. | **The Box** (Vetting local GGUF files and air-gapped VMware isolation). |
+| **LLM06** | **Sensitive Info Disclosure** | The LLM accidentally revealing PII, passwords, or internal data it saw during training. | **The Gates** (Lua patterns for SSN/PCI) and **Data Segmentation** (RBAC). |
+| **LLM07** | **Insecure Plugin Design** | Plugins/Tools (Agents) having too much agency or failing to validate the LLM's instructions. | **Human-in-the-loop (HITL)** for ingestion and restricted local-only tools. |
+| **LLM08** | **Excessive Agency** | Giving an AI agent the power to delete files or move money without human approval. | **The Librarian** (Read-only access to `/mnt/research`—no write access). |
+| **LLM09** | **Overreliance** | Believing the AI when it’s wrong (hallucinations), leading to bad decisions or code. | **The Librarian (RAG)**—ensures all answers are grounded in verified docs. |
+| **LLM10** | **Model Theft** | Unauthorized access/copying of the proprietary model weights (the GGUF file). | **The Box** (Disk encryption and VMware access controls). |
+
+---
+
+> **Compliance Note:** This mapping demonstrates alignment with **ISO 42001 Annex B.15** (Cybersecurity for AI) and satisfies the technical control requirements for **NIST AI RMF (Protect)**.
